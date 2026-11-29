@@ -1,30 +1,44 @@
+package org.example.employeeservice.service;
 
-package com.example.employee.service;
-
-import com.example.employee.model.EmployeeEvent;
+import org.example.employeeservice.entity.Employee;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 @Service
-public class EmployeeService {
+public class KafkaProducerService {
 
-    private final KafkaTemplate<String, EmployeeEvent>
-            kafkaTemplate;
+    private final KafkaTemplate<String, String> kafkaTemplate;
+    private final ObjectMapper objectMapper;
 
-    public EmployeeService(
-            KafkaTemplate<String, EmployeeEvent> kafkaTemplate) {
+    public KafkaProducerService(
+            KafkaTemplate<String, String> kafkaTemplate,
+            ObjectMapper objectMapper) {
+
         this.kafkaTemplate = kafkaTemplate;
+        this.objectMapper = objectMapper;
     }
 
-    public String createEmployee(EmployeeEvent employee) {
+    public void sendEmployee(Employee employee) {
 
-        kafkaTemplate.send(
-                "employee-topic",
-                String.valueOf(employee.getEmployeeId()),
-                employee
-        );
+        try {
+            String message =
+                    objectMapper.writeValueAsString(employee);
 
-        return "Employee created and event sent to Kafka";
+            kafkaTemplate.send(
+                    "empserv-topic",
+                    String.valueOf(employee.getId()),
+                    message
+            );
+
+            System.out.println(
+                    "Message sent to Kafka: " + message);
+
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(
+                    "Unable to convert employee to JSON", e);
+        }
     }
 }
