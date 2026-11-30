@@ -37,7 +37,7 @@ public class EmployeeController {
     @PostMapping
     public String createEmployee(@RequestBody Employee employee) {
         logger.info("Inside create Employee");
-        System.out.println("Employee received: " + employee);
+        System.out.println("Employee received data: " + employee);
 
         // Publish employee event to Kafka
         producerService.sendEmployee(employee);
@@ -46,7 +46,7 @@ public class EmployeeController {
     }
     @PostMapping("/saveEmp")
     public String saveEmployee(@RequestBody Employee employee) {
-      logger.info("Inside saveEmployee");
+      logger.info("Inside saveEmployee data....");
 
         logger.debug("employee object received from request :{}", employee);
         return "employee saved";
