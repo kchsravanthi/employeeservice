@@ -37,7 +37,7 @@ public class EmployeeController {
     @PostMapping
     public String createEmployee(@RequestBody Employee employee) {
         logger.info("Inside create Employee");
-        System.out.println("Employee received data: " + employee);
+        logger.info("Employee received data: " + employee);
 
         // Publish employee event to Kafka
         producerService.sendEmployee(employee);
